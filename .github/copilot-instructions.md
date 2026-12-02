@@ -31,7 +31,7 @@ Always reference these instructions first and fallback to search or bash command
 
 ### Package Generation
 - NuGet packages are automatically generated during Release builds
-- Generated package: `Archer.Extension/bin/Release/Archer.Extension.1.1.6.nupkg`
+- Generated package: `Archer.Extension/bin/Release/Archer.Extension.1.2.0.nupkg`
 - Package targets .NET Standard 2.0 for maximum compatibility
 
 ## Validation
@@ -75,10 +75,10 @@ Always reference these instructions first and fallback to search or bash command
 
 ## Key Dependencies
 - Microsoft.AspNetCore.Http (2.3.14)
-- Microsoft.Data.SqlClient (6.1.8)
+- Microsoft.Data.SqlClient (7.1.2)
 - Microsoft.Data.Sqlite.Core (10.0.15)
-- Microsoft.IdentityModel.Tokens (8.23.0)
-- System.IdentityModel.Tokens.Jwt (8.23.0)
+- Microsoft.IdentityModel.Tokens (8.25.0)
+- System.IdentityModel.Tokens.Jwt (8.25.0)
 - BouncyCastle.Cryptography (2.7.0)
 - System.Drawing.Common (10.0.15)
 
