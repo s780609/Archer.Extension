@@ -31,7 +31,7 @@ Always reference these instructions first and fallback to search or bash command
 
 ### Package Generation
 - NuGet packages are automatically generated during Release builds
-- Generated package: `Archer.Extension/bin/Release/Archer.Extension.1.1.5.nupkg`
+- Generated package: `Archer.Extension/bin/Release/Archer.Extension.1.1.6.nupkg`
 - Package targets .NET Standard 2.0 for maximum compatibility
 
 ## Validation
@@ -74,13 +74,13 @@ Always reference these instructions first and fallback to search or bash command
 - **Requirements**: Needs `appsettings.json` for configuration
 
 ## Key Dependencies
-- Microsoft.AspNetCore.Http (2.2.2)
-- Microsoft.Data.SqlClient (5.2.0)
-- Microsoft.Data.Sqlite.Core (7.0.8)
-- Microsoft.IdentityModel.Tokens (7.5.1)
-- System.IdentityModel.Tokens.Jwt (7.5.1)
-- Portable.BouncyCastle (1.9.0)
-- System.Drawing.Common (8.0.7)
+- Microsoft.AspNetCore.Http (2.3.14)
+- Microsoft.Data.SqlClient (6.1.8)
+- Microsoft.Data.Sqlite.Core (10.0.15)
+- Microsoft.IdentityModel.Tokens (8.23.0)
+- System.IdentityModel.Tokens.Jwt (8.23.0)
+- BouncyCastle.Cryptography (2.7.0)
+- System.Drawing.Common (10.0.15)
 
 ## Build Times and Timeouts
 - `dotnet restore`: ~30 seconds - NEVER CANCEL: Set timeout to 60+ seconds minimum

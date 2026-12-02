@@ -16,6 +16,9 @@ namespace Archer.Extension.SecurityHelper
     /// </summary>
     public class SecurityHelper
     {
+        // Rijndael 256-bit 區塊所需的初始向量長度（bytes）
+        private const int IvLength = 32;
+
         private byte[] _keyConn;
         private byte[] _ivConn;
         private byte[] _keyData;
@@ -32,9 +35,9 @@ namespace Archer.Extension.SecurityHelper
         public SecurityHelper(string keyConn, string ivConn, string keyData, string ivData)
         {
             _keyConn = Encoding.Unicode.GetBytes(keyConn);
-            _ivConn = Encoding.Unicode.GetBytes(ivConn);
+            _ivConn = NormalizeIv(Encoding.Unicode.GetBytes(ivConn));
             _keyData = Encoding.Unicode.GetBytes(keyData);
-            _ivData = Encoding.Unicode.GetBytes(ivData);
+            _ivData = NormalizeIv(Encoding.Unicode.GetBytes(ivData));
         }
 
         public string EncryptConn(string data) => Encrypt(data, _keyConn, _ivConn);
@@ -43,6 +46,21 @@ namespace Archer.Extension.SecurityHelper
         public string EncryptData(string data) => Encrypt(data, _keyData, _ivData);
         public string DecryptData(string data) => Decrypt(data, _keyData, _ivData);
 
+        /// <summary>
+        /// 將初始向量調整為固定長度：不足時以 0 補滿，超過時截斷 <br />
+        /// 舊版 Portable.BouncyCastle 會自動補 0，BouncyCastle.Cryptography 則會直接丟例外，
+        /// 在這裡補齊才能讓既有的短初始向量產生與過去相同的密文
+        /// </summary>
+        /// <param name="iv">原始初始向量</param>
+        /// <returns>長度固定為區塊大小的初始向量</returns>
+        private static byte[] NormalizeIv(byte[] iv)
+        {
+            byte[] normalizedIv = new byte[IvLength];
+            Array.Copy(iv, normalizedIv, Math.Min(iv.Length, IvLength));
+
+            return normalizedIv;
+        }
+
         private static string Encrypt(string data, byte[] key, byte[] iv)
         {
             var inputBytes = Encoding.UTF8.GetBytes(data);
@@ -50,7 +68,7 @@ namespace Archer.Extension.SecurityHelper
             var blockCipher = new CbcBlockCipher(engine);
             var cipher = new PaddedBufferedBlockCipher(blockCipher, new Pkcs7Padding());
             var keyParam = new KeyParameter(key);
-            var keyParamWithIv = new ParametersWithIV(keyParam, iv, 0, 32);
+            var keyParamWithIv = new ParametersWithIV(keyParam, iv, 0, IvLength);
             cipher.Init(true, keyParamWithIv);
             var outputBytes = new byte[cipher.GetOutputSize(inputBytes.Length)];
             var length = cipher.ProcessBytes(inputBytes, outputBytes, 0);
@@ -78,7 +96,7 @@ namespace Archer.Extension.SecurityHelper
                 CipherUtilities.GetCipher("AES/CTR/NoPadding");
                 IBufferedCipher cipher = new PaddedBufferedBlockCipher(blockCipher, new Pkcs7Padding());
                 var keyParam = new KeyParameter(key);
-                var keyParamWithIv = new ParametersWithIV(keyParam, iv, 0, 32);
+                var keyParamWithIv = new ParametersWithIV(keyParam, iv, 0, IvLength);
                 cipher.Init(false, keyParamWithIv);
                 var outputBytes = new byte[cipher.GetOutputSize(inputBytes.Length)];
                 var length = cipher.ProcessBytes(inputBytes, outputBytes, 0);
