@@ -16,7 +16,7 @@ using Archer.Extension
 | --- | --- | --- | --- |
 | DetermineEntityType | string | EntityType | 判斷身分證號或統一編號屬於自然人還是法人 |
 | IsValidNationalId | string | bool | 驗證台灣身分證號格式及檢查碼 |
-| IsValidBusinessRegistrationNumber | string | bool | 驗證台灣統一編號格式及檢查碼 |
+| IsValidBusinessRegistrationNumber | string | bool | 驗證台灣統一編號格式及檢查碼（採財政部修正後「可被 5 整除」的檢查邏輯） |
 
 EntityType enum:
 - `NaturalPerson` (自然人)

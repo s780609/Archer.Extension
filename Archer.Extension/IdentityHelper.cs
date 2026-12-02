@@ -117,12 +117,16 @@ namespace Archer.Extension
         }
 
         /// <summary>
-        /// 驗證統一編號檢查碼
+        /// 驗證統一編號檢查碼 <br />
+        /// 採用財政部修正後的檢查邏輯：乘積和可被 5 整除即為有效（原為可被 10 整除），
+        /// 舊制配發的統一編號同樣符合此規則
         /// </summary>
         /// <param name="businessNumber">統一編號</param>
         /// <returns>檢查碼是否正確</returns>
         private static bool ValidateBusinessNumberChecksum(string businessNumber)
         {
+            const int checksumDivisor = 5;
+
             var weights = new int[] { 1, 2, 1, 2, 1, 2, 4, 1 };
             int sum = 0;
 
@@ -136,10 +140,10 @@ namespace Archer.Extension
             // 特殊情況處理：第7位數為7時的例外規則
             if ((businessNumber[6] - '0') == 7)
             {
-                return (sum % 10) == 0 || ((sum + 1) % 10) == 0;
+                return (sum % checksumDivisor) == 0 || ((sum + 1) % checksumDivisor) == 0;
             }
 
-            return (sum % 10) == 0;
+            return (sum % checksumDivisor) == 0;
         }
     }
 }

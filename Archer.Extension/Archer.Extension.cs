@@ -296,9 +296,7 @@ namespace Archer.Extension
 
         public static string Right(this string target, int digit)
         {
-            int startIndex = target.Length - digit;
-
-            startIndex = Math.Min(digit, startIndex);
+            int startIndex = Math.Max(0, target.Length - digit);
 
             return target.Substring(startIndex);
         }

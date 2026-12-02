@@ -18,7 +18,8 @@ foreach (var id in testNationalIds)
 }
 
 // 測試統一編號（法人）
-string[] testBusinessIds = { "12345678", "53212539", "70759642" };
+// "12345671" 的乘積和為 35，只符合「可被 5 整除」的新制檢查邏輯
+string[] testBusinessIds = { "12345678", "53212539", "70759642", "12345671" };
 foreach (var id in testBusinessIds)
 {
     var entityType = id.GetEntityType();
@@ -40,6 +41,12 @@ Console.WriteLine("\n=== 直接使用IdentityHelper測試 ===");
 Console.WriteLine($"直接調用 IdentityHelper.DetermineEntityType('A123456789'): {IdentityHelper.DetermineEntityType("A123456789").GetDescription()}");
 Console.WriteLine($"直接調用 IdentityHelper.IsValidNationalId('A123456789'): {IdentityHelper.IsValidNationalId("A123456789")}");
 Console.WriteLine($"直接調用 IdentityHelper.IsValidBusinessRegistrationNumber('12345678'): {IdentityHelper.IsValidBusinessRegistrationNumber("12345678")}");
+
+// 測試 Left / Right
+Console.WriteLine("\n=== Left / Right 測試 ===");
+Console.WriteLine($"\"abcdef\".Left(2): {"abcdef".Left(2)} (預期 ab)");
+Console.WriteLine($"\"abcdef\".Right(2): {"abcdef".Right(2)} (預期 ef)");
+Console.WriteLine($"\"abc\".Right(5): {"abc".Right(5)} (預期 abc)");
 
 Console.WriteLine("\n測試完成！按任意鍵退出...");
 Console.ReadLine();
