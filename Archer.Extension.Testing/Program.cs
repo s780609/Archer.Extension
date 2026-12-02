@@ -48,6 +48,19 @@ Console.WriteLine($"\"abcdef\".Left(2): {"abcdef".Left(2)} (預期 ab)");
 Console.WriteLine($"\"abcdef\".Right(2): {"abcdef".Right(2)} (預期 ef)");
 Console.WriteLine($"\"abc\".Right(5): {"abc".Right(5)} (預期 abc)");
 
+// 測試 SecurityHelper v2 與密碼雜湊
+Console.WriteLine("\n=== SecurityHelper 測試 ===");
+Archer.Extension.SecurityHelper.SecurityHelper securityHelper = new Archer.Extension.SecurityHelper.SecurityHelper("0123456789abcdef", "fedcba9876543210", "abcdefghijklmnop", "ponmlkjihgfedcba");
+string v1Cipher = securityHelper.EncryptData("A123456789");
+string v2Cipher = securityHelper.EncryptDataV2("A123456789");
+Console.WriteLine($"v1: {v1Cipher} -> {securityHelper.DecryptData(v1Cipher)}");
+Console.WriteLine($"v2: {v2Cipher} -> {securityHelper.DecryptData(v2Cipher)}");
+Console.WriteLine($"v2 兩次加密結果不同: {v2Cipher != securityHelper.EncryptDataV2("A123456789")}");
+Console.WriteLine($"查詢用雜湊: {securityHelper.ComputeLookupHash("A123456789")}");
+string passwordHash = securityHelper.HashPassword("P@ssw0rd");
+Console.WriteLine($"密碼雜湊: {passwordHash}");
+Console.WriteLine($"驗證正確密碼: {securityHelper.VerifyPassword("P@ssw0rd", passwordHash)}, 驗證錯誤密碼: {securityHelper.VerifyPassword("wrong", passwordHash)}");
+
 Console.WriteLine("\n測試完成！按任意鍵退出...");
 Console.ReadLine();
 

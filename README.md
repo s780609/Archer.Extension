@@ -43,12 +43,18 @@ bool valid = IdentityHelper.IsValidNationalId("A123456789");
 ## Security helper
 an encrypting and decryting helper
 
-| function name | paramter type | return type | 
-| --- | --- | --- | 
-| EncryptConn | string | string |
-| DecryptConn | string | string |
-| GetMd5Hash | string | string |
-| GetSha256Hash | string | byte[] |
+| function name | paramter type | return type | description |
+| --- | --- | --- | --- |
+| EncryptConn / EncryptData | string | string | v1 加密：相同明文永遠得到相同密文，可用於資料庫相等比對 |
+| EncryptConnV2 / EncryptDataV2 | string | string | v2 加密（AES-256-GCM）：每次結果不同、可偵測竄改，密文以 `v2:` 開頭 |
+| DecryptConn / DecryptData | string | string | 解密 v1、v2 皆可；失敗時原樣回傳輸入值 |
+| TryDecryptConn / TryDecryptData | string, out string | bool | 解密 v1、v2 皆可；失敗時回傳 false |
+| ComputeLookupHash | string | string | 查詢用雜湊（HMAC-SHA256），搭配 v2 欄位做相等查詢 |
+| HashPassword | string, int | string | 密碼雜湊（PBKDF2-HMAC-SHA256 + 隨機 salt，預設 600000 次） |
+| VerifyPassword | string, string | bool | 驗證密碼 |
+| PasswordNeedsRehash | string, int | bool | 判斷已存的密碼雜湊是否需要重新產生 |
+| GetMd5Hash | string | string | 僅供比對既有資料，新密碼請用 HashPassword |
+| GetSha256Hash | string | byte[] | 僅供比對既有資料，新密碼請用 HashPassword |
 
 example:
 ```C#
@@ -64,6 +70,32 @@ string connectionString = "connection string";
 string encryptedConnectionString = helper.EncryptConn(connectionString);
 string decryptedConnectionString = helper.DecryptConn(encryptedConnectionString);
 ```
+
+### v1 與 v2 加密
+- v1 使用固定初始向量，相同明文永遠得到相同密文，所以可以用 `WHERE 欄位 = @密文` 查詢，但也因此能從密文看出哪些資料相同，且無法偵測竄改。
+- v2 每次加密都使用隨機 nonce，並帶有驗證標籤。金鑰錯誤或資料被竄改時 `TryDecrypt...` 會回傳 false。
+- v2 金鑰由建構子的 keyConn / keyData 衍生，不需要新增設定。`DecryptConn` / `DecryptData` 兩種格式都能解，所以既有 v1 資料不需要一次全部轉換。
+- 需要相等查詢的欄位若要改用 v2，請另外新增一欄存 `ComputeLookupHash` 的結果，查詢改比對該欄位：
+
+```C#
+// 寫入
+string encryptedId = helper.EncryptDataV2(nationalId);
+string nationalIdHash = helper.ComputeLookupHash(nationalId);
+
+// 查詢
+repository.Query<Customer>(param: new { NationalIdHash = helper.ComputeLookupHash(nationalId) });
+```
+
+### 密碼雜湊
+```C#
+// 註冊或變更密碼
+string passwordHash = helper.HashPassword(password);
+
+// 登入
+bool isValid = helper.VerifyPassword(password, passwordHash);
+```
+
+既有 MD5 / SHA256 密碼的轉換方式：登入時先用舊方法比對，成功後若 `PasswordNeedsRehash(已存的雜湊)` 為 true，就用剛輸入的明文呼叫 `HashPassword` 並存回。之後該使用者改用 `VerifyPassword` 驗證。
 
 ## JwtHelper
 | function name | paramter type | return type | description |
