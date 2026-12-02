@@ -200,7 +200,7 @@ namespace Archer.Extension
                     if (propsValue[i] == null)
                         sql.Append(" NULL ");
                     else
-                        sql.Append($" '{propsValue[i]}'");
+                        sql.Append($" '{EscapeSqlString(propsValue[i])}'");
 
                     if (i != propsValue.Count() - 1)
                     {
@@ -244,7 +244,7 @@ namespace Archer.Extension
                 if (propsValue[i] == null)
                     sql.Append(" NULL ");
                 else
-                    sql.Append($" '{propsValue[i]}'");
+                    sql.Append($" '{EscapeSqlString(propsValue[i])}'");
 
                 if (i != propsValue.Count() - 1)
                 {
@@ -255,6 +255,14 @@ namespace Archer.Extension
             sql.Append(" ); ");
 
             return sql.ToString();
+        }
+
+        /// <summary>
+        /// 將字串中的單引號跳脫為兩個單引號，供組成 SQL 字串常值使用
+        /// </summary>
+        private static string EscapeSqlString(string value)
+        {
+            return value.Replace("'", "''");
         }
 
         public static Stream GenerateStreamFromString(this string s)
